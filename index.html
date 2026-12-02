@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lớp Học Quên Cục Bộ — Dấu Vết</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: linear-gradient(180deg, #f4efe6 0%, #f4efe6 72%, #dfd6c7 72%, #dfd6c7 100%); color: #222629; }
+    .top-bar { max-width: 880px; margin: 0 auto 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill { background: #fffdf9; border: 1px solid #d8cfc0; border-radius: 999px; padding: 7px 14px; font-size: 13.5px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .pill-dark { background: #21382f; color: #f7f4eb; border-color: #21382f; }
+    .classroom { max-width: 880px; margin: 0 auto; background: #fffdf9; border: 2px solid #d8cfc0; border-radius: 20px; padding: 20px; box-shadow: 0 10px 28px rgba(34, 38, 41, 0.08); }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #ebe4d7; flex-wrap: wrap; }
+    .header-row h2 { margin: 0; font-size: 20px; color: #6e4726; }
+    .header-row p { margin: 3px 0 0; font-size: 13px; color: #5b6268; }
+    .window { display: flex; gap: 5px; background: #e9f3f7; border: 4px solid #9a673b; border-radius: 9px; padding: 5px; }
+    .pane { width: 28px; height: 36px; background: linear-gradient(160deg, #ffffff, #d8eef7); border: 1px solid #b6d7e6; border-radius: 3px; }
+    .chalkboard { background: radial-gradient(circle at top left, #2a473c, #21382f); color: #f7f4eb; border: 8px solid #7c512c; border-radius: 14px; padding: 20px; box-shadow: inset 0 0 24px rgba(0,0,0,0.28); }
+    .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #c7ddd3; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 6px; font-weight: 700; }
+    .question-text { font-size: 18.5px; line-height: 1.5; font-weight: 500; min-height: 52px; margin: 6px 0 14px; }
+    .mcq-list { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+    .mcq-btn { width: 100%; text-align: left; background: rgba(255,253,249,0.1); color: #f7f4eb; border: 1.5px solid rgba(247,244,235,0.28); border-radius: 10px; padding: 10px 13px; font-size: 14px; display: flex; align-items: flex-start; gap: 9px; }
+    .mcq-btn.selected { background: #f7f4eb; color: #21382f; border-color: #f7f4eb; }
+    .mcq-btn.correct { background: #e7f5ec; color: #1b5230; border-color: #68b885; }
+    .key-badge { font-weight: 700; background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 5px; flex-shrink: 0; }
+    .mcq-btn.selected .key-badge { background: #21382f; color: #f7f4eb; }
+    .mcq-btn.correct .key-badge { background: #1b5230; color: #ffffff; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { cursor: pointer; border: none; border-radius: 9px; padding: 9px 14px; font-size: 13.5px; font-weight: 600; }
+    .btn-chalk { background: #f7f4eb; color: #21382f; }
+    .btn-outline { background: transparent; color: #f7f4eb; border: 1px solid rgba(247,244,235,0.45); }
+    .btn-send { background: #b85d3b; color: #fff; }
+    .lecturer-box { margin-top: 16px; background: #fff9f2; border: 1.5px solid #e3d3bc; border-radius: 14px; padding: 14px; display: flex; gap: 14px; align-items: flex-start; }
+    @media (max-width: 620px) { .lecturer-box { flex-direction: column; align-items: center; } }
+    .avatar-col { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .lecturer-svg { width: 88px; height: 102px; animation: bobbing 3s ease-in-out infinite; }
+    @keyframes bobbing { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .name-tag { font-size: 11px; font-weight: 700; color: #6e4726; background: #f2e6d5; padding: 2px 8px; border-radius: 999px; }
+    .bubble { flex: 1; background: #ffffff; border: 1px solid #e6dccb; border-radius: 12px; padding: 12px 14px; }
+    .bubble-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .bubble-title { font-weight: 700; font-size: 13.5px; color: #6e4726; }
+    .chip { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #efe9de; color: #4c5258; }
+    .chip.ok { background: #e7f5ec; color: #1b5230; }
+    .chip.hint { background: #fdf2ed; color: #b85d3b; }
+    .bubble-text { margin: 0; font-size: 14px; line-height: 1.5; }
+    .desk { margin-top: 18px; background: #faf6ee; border: 1.5px solid #e2d9c8; border-top: 5px solid #9a673b; border-radius: 14px; padding: 16px; }
+    .desk h3 { margin: 0 0 12px; font-size: 16px; color: #6e4726; }
+    .student-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 680px) { .student-grid { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 13px; font-weight: 800; color: #000000; margin-bottom: 4px; }
+    .req { color: #b85d3b; }
+    input, textarea { width: 100%; padding: 9px 12px; border: 1px solid #cfc5b4; border-radius: 9px; font-size: 14px; background: #fff; }
+    textarea { min-height: 74px; resize: vertical; }
+    .notice { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 13px; display: none; background: #eef4f8; color: #244761; border: 1px solid #c5dceb; }
+    .notice.show { display: block; }
+    .embed-wrap { margin-top: 14px; }
+    .embed-frame { width: 100%; min-height: 460px; border: 1px solid #d8cfc0; border-radius: 10px; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="pill">🏫 Lớp học: Quên cục bộ (Rối loạn phân ly)</div>
+    <div class="pill pill-dark" id="visitorBadge">👥 Đã có: 1 người vào lớp</div>
+  </div>
+  <div class="classroom">
+    <div class="header-row">
+      <div>
+        <h2>Lớp Học Dấu Vết</h2>
+        <p>Chọn đáp án trắc nghiệm, nghe giảng viên giải thích và điểm danh vào Google Form</p>
+      </div>
+      <div class="window"><div class="pane"></div><div class="pane"></div></div>
+    </div>
+    <div class="chalkboard">
+      <div class="meta"><span class="tag" id="qCat">Đang tải...</span><span id="qNum">Câu 1 / 8</span></div>
+      <div class="question-text" id="qBody">Đang tải...</div>
+      <div class="mcq-list" id="mcqList"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-chalk" onclick="checkMcq()">✓ Kiểm tra &amp; nghe giảng viên giải thích</button>
+        <button type="button" class="btn-outline" onclick="pickRandom()">🎲 Đổi câu ngẫu nhiên</button>
+        <button type="button" class="btn-outline" onclick="pickNext()">→ Câu tiếp theo</button>
+      </div>
+    </div>
+    <div class="lecturer-box">
+      <div class="avatar-col">
+        <svg class="lecturer-svg" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nhân vật hoạt hình giảng viên">
+          <path d="M24 134 C24 102, 40 90, 60 90 C80 90, 96 102, 96 134 Z" fill="#2d4f43" />
+          <polygon points="48,92 60,114 72,92" fill="#fffdf9" />
+          <polygon points="57,101 63,101 65,126 60,132 55,126" fill="#b85d3b" />
+          <rect x="52" y="76" width="16" height="16" rx="6" fill="#f3c6a5" />
+          <ellipse cx="60" cy="54" rx="26" ry="29" fill="#f7cfa8" />
+          <path d="M34 50 C34 26, 46 20, 62 20 C78 20, 86 28, 86 48 C81 36, 70 33, 56 34 C44 35, 38 41, 34 50 Z" fill="#3b2b20" />
+          <rect x="41" y="47" width="16" height="13" rx="4" fill="none" stroke="#3b2b20" stroke-width="2.4" />
+          <rect x="63" y="47" width="16" height="13" rx="4" fill="none" stroke="#3b2b20" stroke-width="2.4" />
+          <line x1="57" y1="53" x2="63" y2="53" stroke="#3b2b20" stroke-width="2.4" />
+          <circle cx="49" cy="53.5" r="2.5" fill="#222629" />
+          <circle cx="71" cy="53.5" r="2.5" fill="#222629" />
+          <ellipse cx="44" cy="63" rx="4.5" ry="2.5" fill="#eb9b88" opacity="0.55" />
+          <ellipse cx="76" cy="63" rx="4.5" ry="2.5" fill="#eb9b88" opacity="0.55" />
+          <path d="M53 68 Q60 74 67 68" fill="none" stroke="#6e4726" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M88 106 L112 72" stroke="#8c5828" stroke-width="4.5" stroke-linecap="round" />
+          <circle cx="113" cy="70" r="4" fill="#b85d3b" />
+          <circle cx="90" cy="108" r="6.5" fill="#f7cfa8" />
+        </svg>
+        <span class="name-tag">Thầy/Cô Giảng Viên</span>
+      </div>
+      <div class="bubble">
+        <div class="bubble-top"><span class="bubble-title" id="lecTitle">Lời giải thích từ giảng viên</span><span class="chip" id="lecChip">Chờ bạn chọn</span></div>
+        <p class="bubble-text" id="lecBody">Chọn một đáp án A, B, C hoặc D trên bảng rồi bấm <strong>"Kiểm tra &amp; nghe giảng viên giải thích"</strong> nhé!</p>
+      </div>
+    </div>
+    <div class="desk">
+      <h3>✍️ Điểm danh &amp; gửi thông tin vào Google Form</h3>
+      <div class="student-grid">
+        <div><label for="fullName">Họ và tên <span class="req">*</span></label><input type="text" id="fullName" placeholder="Ví dụ: Nguyễn Văn A" /></div>
+        <div><label for="mssv">MSSV <span class="req">*</span></label><input type="text" id="mssv" placeholder="Ví dụ: 24010123" /></div>
+        <div><label for="studentClass">Lớp học <span class="req">*</span></label><input type="text" id="studentClass" placeholder="Ví dụ: QH-2024-S" /></div>
+      </div>
+      <div class="field"><label for="ans">Chia sẻ thêm của bạn (không bắt buộc)</label><textarea id="ans" placeholder="Viết thêm suy nghĩ của bạn..."></textarea></div>
+      <div class="btn-row"><button type="button" class="btn-send" onclick="openForm()">📤 Gửi thông tin vào Google Form</button></div>
+      <div class="notice" id="msg"></div>
+      <div class="embed-wrap">
+        <label for="ggFormFrame">Hoặc điền trực tiếp Google Form bên dưới:</label>
+        <iframe
+          id="ggFormFrame"
+          class="embed-frame"
+          src="https://docs.google.com/forms/d/e/1FAIpQLSfkaI0NFlcz8svQNrqSg_bZ37MjQPC2gP75Xy2-0ZVMZezSDQ/viewform?embedded=true"
+          title="Google Form">
+        </iframe>
+      </div>
+    </div>
+  </div>
+  <script>
+    const FORM_CONFIG = {
+      form_view_url: "https://docs.google.com/forms/d/e/1FAIpQLSfkaI0NFlcz8svQNrqSg_bZ37MjQPC2gP75Xy2-0ZVMZezSDQ/viewform",
+      form_embed_src: "https://docs.google.com/forms/d/e/1FAIpQLSfkaI0NFlcz8svQNrqSg_bZ37MjQPC2gP75Xy2-0ZVMZezSDQ/viewform?embedded=true",
+      entry_fullname: "entry.XXXXXXXXX",
+      entry_mssv: "entry.XXXXXXXXX",
+      entry_class: "entry.XXXXXXXXX",
+      entry_note: "entry.XXXXXXXXX"
+    };
+
+    const QUESTIONS = [
+      {
+        category: "Phân biệt 1/5 • Quên thông thường (thiếu ngủ, mất tập trung)",
+        text: "Khi quên mang đồ hoặc quên lịch hẹn vì hôm đó thiếu ngủ và mải lướt điện thoại, theo bạn đây thuộc dạng nào?",
+        options: {
+          A: "Quên thông thường do thiếu ngủ, mất tập trung hoặc quá tải nhất thời",
+          B: "Rối loạn phân ly do sang chấn tâm lý nặng nề",
+          C: "Mất trí nhớ do tổn thương thực thể ở não",
+          D: "Tình trạng không liên quan đến yếu tố chú ý hay nghỉ ngơi"
+        },
+        correct: "A",
+        explanation: "Đúng rồi! Quên thông thường thường liên quan tới mệt mỏi, thiếu ngủ, xao nhãng hoặc quá tải thông tin đời thường, và thường dễ nhớ lại hơn khi được nhắc gợi ý."
+      },
+      {
+        category: "Phân biệt 2/5 • Mất trí nhớ (chấn thương đầu, bệnh lý não bộ)",
+        text: "Nếu một người không nhớ lại sự việc sau chấn thương vùng đầu hoặc bệnh lý não bộ, điểm khác biệt cốt lõi so với rối loạn phân ly nằm ở đâu?",
+        options: {
+          A: "Không có sự khác biệt nào giữa hai trường hợp này",
+          B: "Gắn với nguyên nhân y khoa/thực thể tác động lên não bộ (đã được đánh giá y khoa), thay vì khởi phát từ cơ chế phân ly tâm lý",
+          C: "Chỉ xảy ra khi người đó đang buồn ngủ vài phút",
+          D: "Luôn tự hết sau 10 giây mà không cần quan sát bối cảnh"
+        },
+        correct: "B",
+        explanation: "Chính xác! Khi đánh giá các trường hợp không nhớ, cần phân biệt yếu tố tổn thương/bệnh lý thực thể ở não với cơ chế tâm lý của rối loạn phân ly — không thể vội kết luận chỉ từ việc ai đó nói 'tôi không nhớ'."
+      },
+      {
+        category: "Phân biệt 3/5 • Rối loạn phân ly (căng thẳng, sang chấn tâm lý)",
+        text: "Khi không có tổn thương thực thể ở não, nhưng sau một biến cố tâm lý nặng nề một người bị 'ngắt kết nối' với ký ức, điều này khác quên thông thường ở điểm nào?",
+        options: {
+          A: "Chỉ là đãng trí nhẹ vì lỡ quên một món đồ nhỏ",
+          B: "Là khoảng ngắt ký ức gắn với sang chấn/căng thẳng tâm lý mạnh, không đơn thuần là lơ đễnh thường ngày",
+          C: "Luôn do thiếu ngủ trong một buổi tối",
+          D: "Là tình trạng cố tình nói dối để trêu đùa"
+        },
+        correct: "B",
+        explanation: "Chuẩn luôn! Quên thông thường là chuyện lặt vặt do xao nhãng/mệt mỏi, còn rối loạn phân ly liên quan đến sự gián đoạn kết nối tâm lý trước căng thẳng hoặc sang chấn."
+      },
+      {
+        category: "Phân biệt 4/5 • So sánh 3 nhóm nguyên nhân",
+        text: "Giữa (1) quên do mệt mỏi/đãng trí, (2) không nhớ do chấn thương não, và (3) không nhớ gắn với sang chấn/rối loạn phân ly — cách phân biệt nào hợp lý nhất?",
+        options: {
+          A: "Gộp cả ba thành một khái niệm giống hệt nhau",
+          B: "Xem xét bối cảnh/nguyên nhân (đời thường – bệnh lý não – sang chấn tâm lý) và đặc điểm trải nghiệm ký ức",
+          C: "Chỉ dựa vào việc người đó có nhớ tên món ăn trưa nay hay không",
+          D: "Đoán ngẫu nhiên không cần xem xét thông tin"
+        },
+        correct: "B",
+        explanation: "Rất chuẩn! Việc nhìn rõ nguyên nhân và bối cảnh giúp tránh nhầm lẫn mọi dạng 'không nhớ' đều giống nhau, đồng thời giữ thái độ thận trọng và đồng cảm."
+      },
+      {
+        category: "Phân biệt 5/5 • Khả năng gợi nhớ & tiếp cận",
+        text: "Khi người khác kể lại một sự việc mà cá nhân không tự nhớ lại được, điều nào phản ánh đúng tinh thần của triển lãm 'Dấu vết'?",
+        options: {
+          A: "Biết thông tin qua lời kể/dấu vết bên ngoài không giống với việc tự mình nhớ lại ký ức đó",
+          B: "Cứ bị người khác trách móc 'sao không nhớ' thì ký ức sẽ tự quay về",
+          C: "Mọi dấu vết xung quanh đều vô nghĩa nếu ký ức bị khuyết",
+          D: "Chỉ cần nghe kể lại một lần là hoàn toàn giống tự nhớ"
+        },
+        correct: "A",
+        explanation: "Đúng trọng tâm của Booth 'Dấu vết'! Biết qua lời kể hay dấu vết khác với tự chạm lại ký ức của bản thân — và điều người gặp khó khăn cần là sự kiên nhẫn, đồng cảm thay vì trách móc."
+      },
+      {
+        category: "Khái niệm 1/3 • Rối loạn phân ly",
+        text: "Theo bạn, rối loạn phân ly là gì?",
+        options: {
+          A: "Sự gián đoạn hoặc tách rời trong sự kết nối thông thường giữa ý thức, ký ức, cảm xúc, bản sắc và nhận thức về môi trường",
+          B: "Một chứng quên chìa khóa nhẹ do đi làm vội",
+          C: "Một loại bệnh chỉ xảy ra khi đọc sách quá lâu",
+          D: "Trạng thái hoàn toàn tỉnh táo và ghi nhớ trọn vẹn mọi chi tiết"
+        },
+        correct: "A",
+        explanation: "Chính xác! Rối loạn phân ly liên quan đến sự gián đoạn tính liên kết vốn có giữa ý thức, ký ức, bản sắc hay cảm nhận thực tại - thường nổi bật khi đối diện căng thẳng hoặc sang chấn."
+      },
+      {
+        category: "Khái niệm 2/3 • Quên phân ly",
+        text: "Quên phân ly là khi không thể nhớ lại những thông tin cá nhân quan trọng hoặc một sự kiện gắn với căng thẳng/sang chấn tâm lý - theo bạn, phương án nào mô tả đúng nhất?",
+        options: {
+          A: "Không nhớ lại thông tin cá nhân quan trọng hoặc biến cố liên quan sang chấn, vượt quá mức quên thông thường",
+          B: "Quên tên một bài hát mới nghe 5 phút trước",
+          C: "Không nhớ cách đánh răng vào buổi sáng",
+          D: "Tình trạng lúc nào cũng nhớ rành rọt từng giây từng phút"
+        },
+        correct: "A",
+        explanation: "Đúng rồi! Quên phân ly là một dạng thuộc rối loạn phân ly, biểu hiện qua việc không thể hồi tưởng thông tin cá nhân quan trọng hoặc sự kiện gắn với căng thẳng/sang chấn tâm lý."
+      },
+      {
+        category: "Khái niệm 3/3 • Quên cục bộ",
+        text: "Quên cục bộ là thể con của quên phân ly. Theo bạn, quên cục bộ là gì?",
+        options: {
+          A: "Không thể nhớ lại một khoảng thời gian hoặc sự kiện cụ thể (thường quanh một biến cố), trong khi các phần ký ức khác vẫn còn",
+          B: "Quên toàn bộ cuộc đời từ khi sinh ra đến hiện tại",
+          C: "Chỉ quên một từ tiếng Anh trong lúc nói chuyện",
+          D: "Một trò chơi ghép tranh trên bàn"
+        },
+        correct: "A",
+        explanation: "Rất chính xác! Quên cục bộ là một thể của quên phân ly: ký ức bị khuyết đúng ở một khoảng thời gian hoặc sự kiện cụ thể, để lại những 'dấu vết' xung quanh cho người trải nghiệm lần theo."
+      }
+    ];
+
+    let idx = 0;
+    let chosen = null;
+
+    function render() {
+      const q = QUESTIONS[idx];
+      chosen = null;
+      document.getElementById("qCat").textContent = q.category;
+      document.getElementById("qNum").textContent = `Câu ${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("qBody").textContent = q.text;
+      const box = document.getElementById("mcqList");
+      box.innerHTML = "";
+      Object.entries(q.options).forEach(([k, v]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mcq-btn";
+        b.dataset.k = k;
+        b.innerHTML = `<span class="key-badge">${k}</span><span>${v}</span>`;
+        b.onclick = () => selectOpt(k);
+        box.appendChild(b);
+      });
+      const chip = document.getElementById("lecChip");
+      chip.textContent = "Chờ bạn chọn";
+      chip.className = "chip";
+      document.getElementById("lecTitle").textContent = "Lời giải thích từ giảng viên";
+      document.getElementById("lecBody").innerHTML = 'Chọn một đáp án A, B, C hoặc D trên bảng rồi bấm <strong>"Kiểm tra &amp; nghe giảng viên giải thích"</strong> nhé!';
+    }
+
+    function selectOpt(k) {
+      chosen = k;
+      document.querySelectorAll(".mcq-btn").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.k === k);
+        el.classList.remove("correct");
+      });
+    }
+
+    function checkMcq() {
+      const q = QUESTIONS[idx];
+      const chip = document.getElementById("lecChip");
+      const title = document.getElementById("lecTitle");
+      const body = document.getElementById("lecBody");
+      if (!chosen) {
+        chip.textContent = "Gợi ý";
+        chip.className = "chip hint";
+        title.textContent = "Giảng viên nhắn bạn:";
+        body.textContent = "Bạn hãy chọn một đáp án A, B, C hoặc D trước khi kiểm tra nhé!";
+        return;
+      }
+      document.querySelectorAll(".mcq-btn").forEach((el) => {
+        el.classList.toggle("correct", el.dataset.k === q.correct);
+      });
+      if (chosen === q.correct) {
+        chip.textContent = `Đúng: ${q.correct}`;
+        chip.className = "chip ok";
+        title.textContent = "Giảng viên khen & giải thích:";
+      } else {
+        chip.textContent = `Đáp án: ${q.correct}`;
+        chip.className = "chip hint";
+        title.textContent = "Giảng viên cùng phân tích:";
+      }
+      body.textContent = q.explanation;
+    }
+
+    function pickNext() { idx = (idx + 1) % QUESTIONS.length; render(); }
+
+    function pickRandom() {
+      if (QUESTIONS.length <= 1) return;
+      let next = idx;
+      while (next === idx) { next = Math.floor(Math.random() * QUESTIONS.length); }
+      idx = next;
+      render();
+    }
+
+    function showMsg(text) {
+      const el = document.getElementById("msg");
+      el.textContent = text;
+      el.classList.add("show");
+    }
+
+    function openForm() {
+      const fullName = document.getElementById("fullName").value.trim();
+      const mssv = document.getElementById("mssv").value.trim();
+      const studentClass = document.getElementById("studentClass").value.trim();
+      const note = document.getElementById("ans").value.trim();
+      if (!fullName || !mssv || !studentClass) {
+        showMsg("Bạn hãy điền đầy đủ Họ và tên, MSSV và Lớp học trước khi gửi nhé.");
+        return;
+      }
+      const params = new URLSearchParams();
+      params.set("usp", "pp_url");
+      if (FORM_CONFIG.entry_fullname && !FORM_CONFIG.entry_fullname.includes("XXXXXXXXX")) params.set(FORM_CONFIG.entry_fullname, fullName);
+      if (FORM_CONFIG.entry_mssv && !FORM_CONFIG.entry_mssv.includes("XXXXXXXXX")) params.set(FORM_CONFIG.entry_mssv, mssv);
+      if (FORM_CONFIG.entry_class && !FORM_CONFIG.entry_class.includes("XXXXXXXXX")) params.set(FORM_CONFIG.entry_class, studentClass);
+      if (FORM_CONFIG.entry_note && !FORM_CONFIG.entry_note.includes("XXXXXXXXX") && note) params.set(FORM_CONFIG.entry_note, note);
+      const url = `${FORM_CONFIG.form_view_url}?${params.toString()}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      showMsg("Đã mở Google Form của lớp. Nếu chưa thay mã entry.XXXXXXXXX thì bạn điền nhanh trên Form vừa mở rồi bấm Gửi nhé!");
+    }
+
+    try {
+      const key = "lop_hoc_dau_vet_v6_count";
+      const count = Number(localStorage.getItem(key) || 0) + 1;
+      localStorage.setItem(key, String(count));
+      document.getElementById("visitorBadge").textContent = `👥 Đã có: ${count} người vào lớp`;
+    } catch (e) {}
+
+    render();
+  </script>
+</body>
+</html>
